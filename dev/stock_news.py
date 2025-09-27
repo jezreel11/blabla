@@ -1,5 +1,4 @@
 import requests
-import json
 from dotenv import load_dotenv
 import os
 load_dotenv()
@@ -18,13 +17,17 @@ def stock_news(stock_symbol):
     response = requests.get(url, headers=headers, params=querystring)
     data = response.json()
     if response.status_code == 200:
-        news_list = data["data"]["news"]
-        for i in news_list: 
-            print(i)
-            print("--"*20)
-        
+        print("\n-"*20, "Stock News","-"*20)
+        for i, article in enumerate(data["data"]["news"], start=1):
+            
+            print(f"Article {i}\n")
+            print(f"Title       : {article['article_title']}\n")
+            print(f"URL         : {article['article_url']}\n")
+            print(f"Source      : {article['source']}\n")
+            print(f"Time Posted (UTC) : {article['post_time_utc']}")
+            print("-"*40 + "\n")
+                
     else:
         print(response.status_code)
 
-if __name__ == "__main__":
-    stock_news()
+

@@ -5,7 +5,7 @@ import os
 load_dotenv()
 api_key = os.getenv('API_KEY')
 
-def stock_info(stock_symbol):
+def company_overview(stock_symbol):
 
     url = "https://real-time-finance-data.p.rapidapi.com/stock-overview"
     querystring = {"symbol": f"{stock_symbol}:NASDAQ", "language": "en"}
@@ -24,7 +24,6 @@ def stock_info(stock_symbol):
         
         company_name            =     (data["data"]["name"])
         type                    =     (data["data"]["type"])
-        timezone                =     (data["data"]["timezone"])
         about                   =     (data["data"]["about"])
         last_updated            =     (data["data"]["last_update_utc"])
         company_website         =     (data["data"]["company_website"])
@@ -33,13 +32,20 @@ def stock_info(stock_symbol):
         company_ceo             =     (data["data"]["company_ceo"])
         company_employees       =     (data["data"]["company_employees"])
         company_founded_date    =     (data["data"]["company_founded_date"])
-        company_industry        =     (data["data"]["company_industry"])
 
+        print("\n--"*10, "Company Overview","--"*10) 
+        print(f"Company Name: {company_name}\n")
+        print(f"Type: {type}\n")
+        print(f"About:\n{about}\n")
+        print(f"Company Website: {company_website}\n")
+        print(f"Company Country: {company_country}\n")
+        print(f"Company State: {company_state}\n")
+        print(f"Company CEO: {company_ceo}\n")
+        print(f"Company Employees: {company_employees}\n")
+        print(f"Company Founded Date: {company_founded_date}\n")
+        print(f"Last Updated: {last_updated}\n")
+        print("--"*40 + "\n")
 
     else:
         print(response.status_code)
 
-
-if __name__ == "__main__":
-    stock_symbol = input("Enter stock symbol... ").upper()
-    stock_info(stock_symbol)
