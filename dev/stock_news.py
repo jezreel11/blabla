@@ -15,19 +15,43 @@ def stock_news(stock_symbol):
 }
 
     response = requests.get(url, headers=headers, params=querystring)
-    data = response.json()
-    if response.status_code == 200:
-        print("\n-"*20, "Stock News","-"*20)
-        for i, article in enumerate(data["data"]["news"], start=1):
-            
-            print(f"Article {i}\n")
-            print(f"Title       : {article['article_title']}\n")
-            print(f"URL         : {article['article_url']}\n")
-            print(f"Source      : {article['source']}\n")
-            print(f"Time Posted (UTC) : {article['post_time_utc']}")
-            print("-"*40 + "\n")
-                
-    else:
-        print(response.status_code)
+
+    if response.status_code != 200:
+        print(f"API request failed: {response.status_code}")
+        return
+
+    try:
+        payload = response.json()
+    except Exception as e:
+        print(f"Failed to parse JSON: {e}")
+        return
+
+    articles = payload.get("data", {}).get("news", [])
+    if not articles:
+        print("No news articles found.")
+        return
+
+    import textwrap
+    wrapper = textwrap.TextWrapper(width=72)
+
+    title = f"News for {stock_symbol}"
+    print('\n' + '=' * max(30, len(title)))
+    print(title)
+    print('=' * max(30, len(title)))
+
+    for i, article in enumerate(articles, start=1):
+        atitle = article.get('article_title') or 'No title'
+        aurl = article.get('article_url') or 'No URL'
+        source = article.get('source') or 'Unknown'
+        posted = article.get('post_time_utc') or 'Unknown time'
+
+        print(f"[{i}] {atitle}")
+        for line in wrapper.wrap(atitle):
+            pass
+        print(f"    Source: {source}")
+        print(f"    Posted: {posted} UTC")
+        print(f"    URL   : {aurl}\n")
+        print('-' * 60)
+
 
 

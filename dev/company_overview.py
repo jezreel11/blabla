@@ -17,35 +17,51 @@ def company_overview(stock_symbol):
 
     response = requests.get(url, headers=headers, params=querystring)
 
-    if response.status_code == 200:
-        data = response.json()
-        print(json.dumps(data, indent=4))  
+    if response.status_code != 200:
+        print(f"API request failed: {response.status_code}")
+        return
 
-        
-        company_name            =     (data["data"]["name"])
-        type                    =     (data["data"]["type"])
-        about                   =     (data["data"]["about"])
-        last_updated            =     (data["data"]["last_update_utc"])
-        company_website         =     (data["data"]["company_website"])
-        company_country         =     (data["data"]["company_country"])
-        company_state           =     (data["data"]["company_state"])
-        company_ceo             =     (data["data"]["company_ceo"])
-        company_employees       =     (data["data"]["company_employees"])
-        company_founded_date    =     (data["data"]["company_founded_date"])
+    try:
+        payload = response.json()
+    except Exception as e:
+        print(f"Failed to parse response JSON: {e}")
+        return
 
-        print("\n--"*10, "Company Overview","--"*10) 
-        print(f"Company Name: {company_name}\n")
-        print(f"Type: {type}\n")
-        print(f"About:\n{about}\n")
-        print(f"Company Website: {company_website}\n")
-        print(f"Company Country: {company_country}\n")
-        print(f"Company State: {company_state}\n")
-        print(f"Company CEO: {company_ceo}\n")
-        print(f"Company Employees: {company_employees}\n")
-        print(f"Company Founded Date: {company_founded_date}\n")
-        print(f"Last Updated: {last_updated}\n")
-        print("--"*40 + "\n")
+    data = payload.get("data", {})
 
-    else:
-        print(response.status_code)
+    # Safe extracts with defaults
+    company_name = data.get("name") or stock_symbol
+    company_type = data.get("type") or "N/A"
+    about = data.get("about") or "No description available."
+    last_updated = data.get("last_update_utc") or "N/A"
+    website = data.get("company_website") or "N/A"
+    country = data.get("company_country") or "N/A"
+    state = data.get("company_state") or "N/A"
+    ceo = data.get("company_ceo") or "N/A"
+    employees = data.get("company_employees") or "N/A"
+    founded = data.get("company_founded_date") or "N/A"
+
+    # Nicely print with wrapping for the about text
+    import textwrap
+    wrapper = textwrap.TextWrapper(width=78)
+
+    header = f"{company_name} — Company Overview"
+    print('\n' + '=' * max(30, len(header)))
+    print(header)
+    print('=' * max(30, len(header)))
+
+    left_width = 20
+    print(f"{'Type:'.ljust(left_width)} {company_type}")
+    print(f"{'Website:'.ljust(left_width)} {website}")
+    print(f"{'Country / State:'.ljust(left_width)} {country} / {state}")
+    print(f"{'CEO:'.ljust(left_width)} {ceo}")
+    print(f"{'Employees:'.ljust(left_width)} {employees}")
+    print(f"{'Founded:'.ljust(left_width)} {founded}")
+    print(f"{'Last Updated:'.ljust(left_width)} {last_updated}\n")
+
+    print('About:')
+    for line in wrapper.wrap(about):
+        print('  ' + line)
+
+    print('\n' + '=' * max(30, len(header)) + '\n')
 
