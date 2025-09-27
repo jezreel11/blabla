@@ -6,36 +6,75 @@ load_dotenv()
 api_key = os.getenv('API_KEY')
 
 def display_stock_info(stock_symbol):
-
     url = "https://real-time-finance-data.p.rapidapi.com/stock-overview"
     querystring = {"symbol": f"{stock_symbol}:NASDAQ", "language": "en"}
 
     headers = {
-	"x-rapidapi-key": f"{api_key}",
-	"x-rapidapi-host": "real-time-finance-data.p.rapidapi.com"
-}
+        "x-rapidapi-key": f"{api_key}",
+        "x-rapidapi-host": "real-time-finance-data.p.rapidapi.com"
+    }
 
     response = requests.get(url, headers=headers, params=querystring)
 
-    if response.status_code == 200:
-        data = response.json() 
+    if response.status_code != 200:
+        print(f"API request failed: {response.status_code}")
+        return
 
-        company_name  =     (data["data"]["name"])
-        current_price =     (data["data"]["price"])
-        high          =     (data["data"]["high"])
-        low           =     (data["data"]["low"])
-        last_updated  =     (data["data"]["last_update_utc"])
+    try:
+        payload = response.json()
+    except Exception as e:
+        print(f"Failed to parse response JSON: {e}")
+        return
 
-        print("\n--"*10, "Stock Info","--"*10)
-        print(f"Company Name: {company_name}\n")
-        print(f"Current Price: {current_price}\n")
-        print(f"High: {high}\n")
-        print(f"Low: {low}\n")
-        print(f"Last Updated: {last_updated}")
-        print("-"*40 + "\n")
+    data = payload.get("data", {})
 
-    else:
-        print(response.status_code)
+    # Safely extract fields
+    company_name = data.get("name") or "N/A"
+    symbol = data.get("symbol") or stock_symbol
+    price = data.get("price")
+    high = data.get("high")
+    low = data.get("low")
+    change_percent = data.get("change_percent")
+    previous_close = data.get("previous_close") or data.get("prev_close")
+    open_price = data.get("open")
+    volume = data.get("volume")
+    last_updated = data.get("last_update_utc") or "N/A"
+
+    # Formatters
+    def fmt_price(x):
+        try:
+            return f"${float(x):,.2f}"
+        except Exception:
+            return "N/A"
+
+    def fmt_percent(x):
+        try:
+            return f"{float(x):+.2f}%"
+        except Exception:
+            return "N/A"
+
+    def fmt_int(x):
+        try:
+            return f"{int(x):,}"
+        except Exception:
+            return "N/A"
+
+    # Build pretty output
+    header = f"{company_name} ({symbol})"
+    print('\n' + '=' * max(30, len(header)))
+    print(header)
+    print('=' * max(30, len(header)))
+
+    left_width = 18
+    print(f"{'Current Price:'.ljust(left_width)} {fmt_price(price)}")
+    print(f"{'Change %:'.ljust(left_width)} {fmt_percent(change_percent)}")
+    print(f"{'Previous Close:'.ljust(left_width)} {fmt_price(previous_close)}")
+    print(f"{'Open:'.ljust(left_width)} {fmt_price(open_price)}")
+    print(f"{'Day High:'.ljust(left_width)} {fmt_price(high)}")
+    print(f"{'Day Low:'.ljust(left_width)} {fmt_price(low)}")
+    print(f"{'Volume:'.ljust(left_width)} {fmt_int(volume)}")
+    print(f"{'Last Updated:'.ljust(left_width)} {last_updated}")
+    print('=' * max(30, len(header)) + '\n')
 
 def compare_stocks(stock_symbol, stock_symbol2):
     """Fetch overview for two symbols and compare their change_percent values.
@@ -92,22 +131,3 @@ def compare_stocks(stock_symbol, stock_symbol2):
 
 
 
-'''def compare_stocks(stock_symbol, stock_symbol2):
-    while True:
-        decision = input("\nWould You like to compare with another stock? (y/n) ").strip().lower()
-        if decision == 'y':
-            while True:
-                stock_symbol2 = input("\nEnter the second stock symbol (e.g. MSFT): ").strip().upper()
-                if stock_symbol2:
-                    print(f"\nComparing {stock_symbol} with {stock_symbol2}...\n")
-                    if stock_symbol["change_percent"] > stock_symbol2["change_percent"]:
-                        return f"{stock_symbol['symbol']} performed better than {stock_symbol2['symbol']} with a {stock_symbol['change_percent']:.2f}% gain."
-                    elif stock_symbol["change_percent"] < stock_symbol2["change_percent"]:
-                        return f"{stock_symbol2['symbol']} performed better than {stock_symbol['symbol']} with a {stock_symbol2['change_percent']:.2f}% gain."
-                    else:
-                        return f"Both {stock_symbol['symbol']} and {stock_symbol2['symbol']} had the same performance ({stock_symbol['change_percent']:.2f}%)."
-                print("Invalid input. Please enter a valid stock symbol.")
-        else:
-            print("Exiting comparison.\n")
-            break
-'''
